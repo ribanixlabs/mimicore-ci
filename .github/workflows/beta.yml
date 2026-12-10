@@ -1,5 +1,7 @@
-# Early builds (beta) in the cloud: when the fixer has merged fixes, build them, sign them and publish them on the pinned
-# prerelease `beta` of ribanixlabs/mimicore-app; the bug queue then e-mails the reporters to test.
+# Early builds (beta) in the cloud: MANUAL DISPATCH ONLY since the AI Triage rename (10 Dec 2026). AI Triage is
+# analysis-only and fixes are made by hand, so no schedule runs this any more: dispatch it deliberately when a
+# hand-made fix has been marked `fixed`, to build it, sign it and publish it on the pinned prerelease `beta` of
+# ribanixlabs/mimicore-app; the bug queue then e-mails the reporters to test.
 #
 # THE SIGNING KEY NEVER MEETS AI-WRITTEN CODE. Four jobs with separate, minimal powers:
 #   source   (deploy key, read only use) fetches `develop` and uploads a tarball; runs no code from it.
@@ -10,8 +12,6 @@
 # There is no pull_request or fork trigger. Stable releases stay on the owner's PC (the key never leaves it for those).
 name: beta
 on:
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
     inputs:
       force:
@@ -187,7 +187,7 @@ jobs:
         run: |
           set -e
           cd src
-          git config user.name "Mimicore Autofix"
+          git config user.name "Mimicore AI Triage"
           git config user.email "autofix@users.noreply.github.com"
           cur=$(python3 ../ci/scripts/version.py next . | cut -d' ' -f1)
           if [ "$cur" != "$CURRENT" ]; then echo "develop moved to $cur (was $CURRENT): version bump skipped"; exit 0; fi

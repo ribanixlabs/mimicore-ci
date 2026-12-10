@@ -1,6 +1,6 @@
-# Mimicore automated bug fixing. This repository is public ONLY so GitHub Actions minutes are free; it holds no source code.
+# Mimicore AI Triage (analysis only: it triages tickets and mail, and never edits code or releases builds). This repository is public ONLY so GitHub Actions minutes are free; it holds no source code.
 # The private source is checked out with a deploy key at run time. Nothing from tickets or code is printed in these (public) logs.
-name: autofix
+name: AI Triage
 on:
   schedule:
     - cron: "*/20 * * * *"
@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "once = triage mail and fix tickets, status = queue counts and which AI providers work, check = run the project checks on the Windows runner and report to the admin panel"
+        description: "once = triage mail and analyse tickets, status = queue counts and which AI providers work, check = run the project checks on the Windows runner and report to the admin panel"
         default: once
 concurrency:
-  group: autofix
+  group: ai-triage
   cancel-in-progress: false
 permissions:
   contents: read
@@ -55,7 +55,7 @@ jobs:
           curl -s -o /dev/null -X POST https://evhbtofegbkvmjagsuby.supabase.co/functions/v1/bug-queue -H "x-ops-token: $OPS_TOKEN" -H "content-type: application/json" -d "{\"action\":\"fixer_beat\",\"runner\":\"ci\",\"waiting\":$n}" || true   # heartbeat for the admin panel
           if { [ "$n" -gt 0 ] && [ "${{ github.event.inputs.mode }}" != "status" ]; } || [ "${{ github.event.inputs.mode }}" = "check" ]; then echo "work=yes" >> "$GITHUB_OUTPUT"; else echo "work=no" >> "$GITHUB_OUTPUT"; fi
 
-  fix:
+  analyse:
     needs: triage
     if: needs.triage.outputs.work == 'yes'
     runs-on: windows-latest   # the app is Windows-only: the real Rust tests need Windows
@@ -80,7 +80,7 @@ jobs:
       - name: Tools
         shell: bash
         run: |
-          git -C src config user.name "Mimicore Autofix"
+          git -C src config user.name "Mimicore AI Triage"
           git -C src config user.email "autofix@users.noreply.github.com"
           (cd src/app/desktop && npm ci --silent)
           (cd src/website && npm ci --silent)
@@ -90,7 +90,7 @@ jobs:
           path: work/target
           key: rust-${{ runner.os }}-${{ hashFiles('src/app/Cargo.lock') }}
           restore-keys: rust-${{ runner.os }}-
-      - name: Fix tickets
+      - name: Analyse tickets
         shell: bash
         run: |
           if [ "${{ github.event.inputs.mode }}" = "check" ]; then python src/scripts/autofix/runner.py selfcheck; else python src/scripts/autofix/runner.py once; fi
