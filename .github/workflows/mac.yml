@@ -59,7 +59,7 @@ jobs:
 
   build:
     needs: source
-    runs-on: macos-14   # Apple Silicon (M1)
+    runs-on: macos-15   # Apple Silicon (macos-14 runners were retired)
     timeout-minutes: 120
     permissions: {}     # no GITHUB_TOKEN powers; no secrets are referenced anywhere in this job
     steps:
@@ -106,7 +106,7 @@ jobs:
   smoke:
     needs: build
     if: github.event.inputs.smoke != 'no'
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 15
     permissions: {}   # runs the freshly built app: no secrets, no token
     steps:
@@ -127,7 +127,7 @@ jobs:
   bench:
     needs: source
     if: github.event.inputs.bench == 'yes'
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 150
     permissions: {}   # no secrets: compiles the private source
     steps:
@@ -161,7 +161,7 @@ jobs:
   audio:
     needs: source
     if: github.event.inputs.audio == 'yes'
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 90
     permissions: {}   # no secrets: compiles the private source and installs a virtual audio driver on the runner
     steps:
